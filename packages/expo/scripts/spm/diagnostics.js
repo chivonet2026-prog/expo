@@ -92,6 +92,15 @@ function isPluginError(error) {
   return error instanceof PluginError;
 }
 
+/** The SwiftPM package `productName` declares variants, and every module in `moduleNames` links it. */
+function sharedVariantPackageError(productName, moduleNames) {
+  return pluginError({
+    what: `Could not link ${productName}: more than one module declares it (${moduleNames.join(', ')}), and it declares variants.`,
+    why: `Sharing a package with variants between modules is not supported yet. The app links one build of ${productName}, so the variant one module selects would replace the build another module declares.`,
+    how: `Declare ${productName} and its variants in one module only.`,
+  });
+}
+
 class UnsupportedModulesError extends Error {
   constructor(entries) {
     const count = entries.reduce((n, e) => n + REFUSALS.get(e.reason).count(e), 0);
@@ -1063,6 +1072,7 @@ function reportUnsupported(entries) {
 module.exports = {
   isPluginError,
   pluginError,
+  sharedVariantPackageError,
   BUILD_FROM_SOURCE_OPTION,
   rerunSpmUpdate,
   UnsupportedModulesError,
