@@ -324,6 +324,16 @@ can also name a C symbol, such as a function. Its value is then written without
 quotes, and the sync fails when the value is not a C identifier. A constant that
 the podspec sets only for Debug builds cannot be a macro.
 
+`ExpoLogBoxSettings` holds the defines `ExpoLogBox.podspec` sets. Each is on
+when its variable is `1` or `true`, in any case:
+
+- `enabled`: `EXPO_UNSTABLE_LOG_BOX`.
+- `develop`: `EXPO_DEVELOP_LOG_BOX`.
+- `debug`: `EXPO_DEBUG_LOG_BOX`.
+
+`@expo/log-box` is scoped, so the plugin links it at `direct/@expo/log-box`, and
+its manifest names the package `../../ExpoLogBoxSettings`.
+
 ## expo-updates build phase
 
 When `expo-updates` is autolinked, the plugin adds the app target build phase
@@ -340,6 +350,18 @@ so a change to that setting needs `spm update`.
 The script in `expo-updates` does not read `EX_UPDATES_ALLOW_NON_PODS` or
 `EX_UPDATES_RESOURCES_DEST` yet, so the phase has no effect until
 `expo-updates` reads both, as `expo-constants` does in `get-app-config-ios.sh`.
+
+## @expo/log-box build phases
+
+When `@expo/log-box` is autolinked and `EXPO_UNSTABLE_LOG_BOX` is on, the plugin
+adds the app target build phase "Prepare ExpoLogBox Resources", as
+`ExpoLogBox.podspec` does. In Debug builds, it copies
+`dist/ExpoLogBox.bundle` into the app's resources. When the package holds
+`.bundle-on-demand`, as in the Expo repository, the plugin first adds "Build
+ExpoLogBox Bundle", which runs `scripts/build-bundle.mjs`. Both phases run
+before the app's sources compile, on every build. They find `@expo/log-box`
+through `expo` at build time, so they cannot declare the podspec's input and
+output files. A change to `EXPO_UNSTABLE_LOG_BOX` needs `spm update`.
 
 ## Unsupported modules
 

@@ -126,11 +126,12 @@ const { readPodspecFacts } = require('./podspec');
 const { reactNativeSyncPackages } = require('./react-descriptor');
 const { scriptPhasesForModules } = require('./script-phases');
 const { swiftPMIdentity, swiftPackageProblem } = require('./swift-packages');
-const { updatesNativeDebug } = require('./settings-packages');
+const { logBoxEnabled, updatesNativeDebug } = require('./settings-packages');
 
 const CORE_POD = 'ExpoModulesCore';
 const CORE_PACKAGE = 'expo-modules-core';
 const JSI_POD = 'ExpoModulesJSI';
+const LOG_BOX_PACKAGE = '@expo/log-box';
 
 /** npm name → autolinked root, only for roots still on disk. */
 function collectAutolinkedRoots(autolinking) {
@@ -2072,9 +2073,17 @@ module.exports = function expoSpmPlugin(context) {
     console.log(`[expo-spm-plugin] generated ExpoModulesProvider.swift → ${providerPath}`);
   }
 
+  const logBoxRoot = [...identities.values()].find(
+    (identity) => identity.packageName === LOG_BOX_PACKAGE
+  )?.moduleRoot;
   const scriptPhases = scriptPhasesForModules(
     modules.map((m) => m.packageName),
-    { updatesNativeDebug: updatesNativeDebug(settingsInputs) }
+    {
+      updatesNativeDebug: updatesNativeDebug(settingsInputs),
+      logBoxEnabled: logBoxEnabled(settingsInputs),
+      logBoxBundleOnDemand:
+        logBoxRoot != null && fs.existsSync(path.join(logBoxRoot, '.bundle-on-demand')),
+    }
   );
   if (scriptPhases.length > 0) {
     console.log(

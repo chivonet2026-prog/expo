@@ -207,6 +207,25 @@ function expoUpdatesSettings(inputs) {
   ];
 }
 
+/** Whether environment variable `variable` is "1" or "true" in any case, as ExpoLogBox.podspec reads it. */
+function envTrue(env, variable) {
+  return ['1', 'true'].includes(env[variable]?.toLowerCase());
+}
+
+/** Whether the @expo/log-box overlay is built into the app, as ExpoLogBox.podspec decides it. */
+function logBoxEnabled({ env }) {
+  return envTrue(env, 'EXPO_UNSTABLE_LOG_BOX');
+}
+
+/** The defines ExpoLogBox.podspec sets, under the names its Swift sources read. */
+function expoLogBoxSettings(inputs) {
+  return [
+    { name: 'enabled', type: 'Bool', value: logBoxEnabled(inputs) },
+    { name: 'develop', type: 'Bool', value: envTrue(inputs.env, 'EXPO_DEVELOP_LOG_BOX') },
+    { name: 'debug', type: 'Bool', value: envTrue(inputs.env, 'EXPO_DEBUG_LOG_BOX') },
+  ];
+}
+
 /**
  * The settings packages a checked-in manifest can depend on, by package name: the npm package
  * whose settings it holds, as `packageName`, and its constants, as `constants(inputs)` returns
@@ -218,6 +237,7 @@ function expoUpdatesSettings(inputs) {
  */
 const SETTINGS_PACKAGES = {
   ExpoUpdatesSettings: { packageName: 'expo-updates', constants: expoUpdatesSettings },
+  ExpoLogBoxSettings: { packageName: '@expo/log-box', constants: expoLogBoxSettings },
 };
 
-module.exports = { SETTINGS_PACKAGES, settingsPackageFiles, updatesNativeDebug };
+module.exports = { SETTINGS_PACKAGES, logBoxEnabled, settingsPackageFiles, updatesNativeDebug };
