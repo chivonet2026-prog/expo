@@ -324,6 +324,31 @@ can also name a C symbol, such as a function. Its value is then written without
 quotes, and the sync fails when the value is not a C identifier. A constant that
 the podspec sets only for Debug builds cannot be a macro.
 
+`ExpoSQLiteConfig` holds the SQLite defines `ExpoSQLite.podspec` passes, as
+macros in the podspec's order. The expo-sqlite C sources include
+`ExpoSQLiteConfig/ExpoSQLiteConfig.h`:
+
+- The default defines.
+- The full-text search defines, unless `expo.sqlite.enableFTS` is `"false"`.
+- The SQLCipher defines, when `expo.sqlite.useSQLCipher` is `"true"`.
+  `EXPO_SQLITE_USE_SQLCIPHER` makes the expo-sqlite C sources compile the
+  SQLCipher amalgamation.
+
+Each flag of `expo.sqlite.customBuildFlags` then changes these defines, in
+order. `-DNAME` sets `NAME` to `1`, and `-DNAME=VALUE` sets it to `VALUE`, a
+decimal integer or a C identifier. A define that already exists keeps its
+place. `-UNAME` removes `NAME`. The sync leaves out any other flag and prints a
+warning, for example `-O2`, `-D NAME` or `-DNAME=1.5`. It also leaves out a
+`-D` or `-U` flag for the reserved name `EXPO_SQLITE_USE_SQLCIPHER` and prints
+a warning. Set `expo.sqlite.useSQLCipher` instead.
+
+When `expo.sqlite.useSQLCipher` is `"true"`, the sync fails unless expo-sqlite
+is built from source through a manifest that depends on `ExpoSQLiteConfig`,
+because any other build is plain SQLite and stores the data unencrypted.
+
+`expo.sqlite.withSQLiteVecExtension` is not supported: when it is `"true"`, the
+sync prints a warning.
+
 ## expo-updates build phase
 
 When `expo-updates` is autolinked, the plugin adds the app target build phase
