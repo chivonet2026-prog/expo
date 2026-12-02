@@ -135,7 +135,7 @@ const isObject = (value) => typeof value === 'object' && value !== null && !Arra
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim() !== '';
 const hasOnlyKeys = (object, keys) => Object.keys(object).every((key) => keys.includes(key));
 
-const SPM_PACKAGE_VARIANT_WHEN_KEYS = ['podfileProperty', 'value'];
+const SPM_PACKAGE_VARIANT_WHEN_KEYS = ['podfileProperty', 'equals'];
 
 /** Why the gate or the variants of `pkg` cannot be evaluated, or null when they can. */
 function spmPackageConditionProblem({ autolinkWhen, variants }) {
@@ -164,13 +164,16 @@ function spmPackageVariantProblem(variant, field) {
     return `Its "${field}.name" is ${JSON.stringify(variant?.name)}, and a variant needs ${SPM_PACKAGE_VARIANT_NAME_RULE}: the name becomes the directory of its patched copy, which must stay inside the folder of patched copies.`;
   }
   const { when, manifestPatches } = variant;
+  if (isObject(when) && 'value' in when) {
+    return `Its "${field}.when" is ${JSON.stringify(when)}, and a variant is selected by "equals", not "value". Rename "value" to "equals".`;
+  }
   if (
     !isObject(when) ||
     !isNonEmptyString(when.podfileProperty) ||
-    typeof when.value !== 'string' ||
+    typeof when.equals !== 'string' ||
     !hasOnlyKeys(when, SPM_PACKAGE_VARIANT_WHEN_KEYS)
   ) {
-    return `Its "${field}.when" is ${JSON.stringify(when) ?? 'missing'}, and a variant is selected only by a "podfileProperty", as a non-empty string, and its "value", as a string.`;
+    return `Its "${field}.when" is ${JSON.stringify(when) ?? 'missing'}, and a variant is selected only by a "podfileProperty", as a non-empty string, and "equals", the value that selects it, as a string.`;
   }
   if (!Array.isArray(manifestPatches)) {
     return `Its "${field}.manifestPatches" is ${JSON.stringify(manifestPatches) ?? 'missing'}, not the list of patches that makes the variant.`;

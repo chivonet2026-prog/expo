@@ -16,7 +16,7 @@ const { prebuiltMetadata } = require('./cli');
  * @typedef {{ exact: string } | { from: string } | { branch: string } | { revision: string }} PrebuiltSpmVersion
  * @typedef {{ npmPackage: string, productName: string }} PrebuiltExpoDependency
  * @typedef {{ podName?: string, npmPackage?: string, podfileProperty?: string, disabledValue?: unknown }} PrebuiltAutolinkWhen
- * @typedef {{ name: string, when: { podfileProperty: string, value: string } }} PrebuiltSpmPackageVariant
+ * @typedef {{ name: string, when: { podfileProperty: string, equals: string } }} PrebuiltSpmPackageVariant
  * @typedef {{ url: string, productName: string, version: PrebuiltSpmVersion, autolinkWhen?: PrebuiltAutolinkWhen, variants?: PrebuiltSpmPackageVariant[] }} PrebuiltSpmPackage
  */
 
@@ -152,18 +152,18 @@ function readSpmPackageVariants(podName, variants, field) {
     if (
       !isObject(when) ||
       !isNonEmptyString(when.podfileProperty) ||
-      typeof when.value !== 'string'
+      typeof when.equals !== 'string'
     ) {
       throw unusable(
         podName,
         `${variantField}.when`,
-        'a podfileProperty and the value that selects the variant, as strings',
+        'a podfileProperty and equals, the value that selects the variant, as strings',
         when
       );
     }
     return {
       name: variant.name,
-      when: { podfileProperty: when.podfileProperty, value: when.value },
+      when: { podfileProperty: when.podfileProperty, equals: when.equals },
     };
   });
 }

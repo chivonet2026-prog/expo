@@ -475,7 +475,7 @@ describe('resolvePrebuiltMetadataAsync', () => {
               variants: [
                 {
                   name: 'core',
-                  when: { podfileProperty: 'expo-image.disable-libdav1d', value: 'true' },
+                  when: { podfileProperty: 'expo-image.disable-libdav1d', equals: 'true' },
                   manifestPatches: [{ find: 'aom', replace: '' }],
                 },
               ],
@@ -517,27 +517,33 @@ describe('resolvePrebuiltMetadataAsync', () => {
               url: 'https://github.com/expo/spm-variant-unnamed.git',
               productName: 'VariantUnnamed',
               version: { exact: '1.0.0' },
-              variants: [{ when: { podfileProperty: 'expo.flag', value: 'true' } }],
+              variants: [{ when: { podfileProperty: 'expo.flag', equals: 'true' } }],
             },
             {
               url: 'https://github.com/expo/spm-variant-boolean.git',
               productName: 'VariantBoolean',
               version: { exact: '1.0.0' },
-              variants: [{ name: 'off', when: { podfileProperty: 'expo.flag', value: true } }],
+              variants: [{ name: 'off', when: { podfileProperty: 'expo.flag', equals: true } }],
             },
             {
               url: 'https://github.com/expo/spm-variant-escaping.git',
               productName: 'VariantEscaping',
               version: { exact: '1.0.0' },
-              variants: [{ name: '..', when: { podfileProperty: 'expo.flag', value: 'true' } }],
+              variants: [{ name: '..', when: { podfileProperty: 'expo.flag', equals: 'true' } }],
             },
             {
               url: 'https://github.com/expo/spm-variant-double-dot.git',
               productName: 'VariantDoubleDot',
               version: { exact: '1.0.0' },
               variants: [
-                { name: 'core..v2', when: { podfileProperty: 'expo.flag', value: 'true' } },
+                { name: 'core..v2', when: { podfileProperty: 'expo.flag', equals: 'true' } },
               ],
+            },
+            {
+              url: 'https://github.com/expo/spm-variant-value-key.git',
+              productName: 'VariantValueKey',
+              version: { exact: '1.0.0' },
+              variants: [{ name: 'core', when: { podfileProperty: 'expo.flag', value: 'true' } }],
             },
             {
               url: 'https://github.com/expo/spm-gate-pod-name.git',
@@ -841,7 +847,10 @@ describe('resolvePrebuiltMetadataAsync', () => {
         productName: 'libavif',
         version: { exact: '1.0.0' },
         variants: [
-          { name: 'core', when: { podfileProperty: 'expo-image.disable-libdav1d', value: 'true' } },
+          {
+            name: 'core',
+            when: { podfileProperty: 'expo-image.disable-libdav1d', equals: 'true' },
+          },
         ],
       },
       {
@@ -878,11 +887,21 @@ describe('resolvePrebuiltMetadataAsync', () => {
     ['"VariantBoolean"'],
     ['"VariantEscaping"'],
     ['"VariantDoubleDot"'],
+    ['"VariantValueKey"'],
   ])('skips and warns about %s, whose variant it cannot read', async (pkg) => {
     await resolvePrebuiltMetadataAsync(optionsLoader, { mode: 'app-plan' });
 
     const warnings = warningsAbout('ExpoSpmGated').filter((message) => message.includes(pkg));
     expect(warnings).toEqual([expect.stringContaining('variant')]);
+  });
+
+  it('tells the author to rename the value of a variant condition to equals', async () => {
+    await resolvePrebuiltMetadataAsync(optionsLoader, { mode: 'app-plan' });
+
+    const warnings = warningsAbout('ExpoSpmGated').filter((message) =>
+      message.includes('"VariantValueKey"')
+    );
+    expect(warnings).toEqual([expect.stringContaining('equals')]);
   });
 
   it('skips and warns about an SPM package gated on anything but a Podfile property', async () => {

@@ -222,7 +222,7 @@
             "name": "lite",
             "when": {
               "podfileProperty": "example.flavor",
-              "value": "lite"
+              "equals": "lite"
             },
             "manifestPatches": [{ "find": "codec", "replace": "" }]
           }
@@ -253,7 +253,7 @@
             "name": "lite",
             "when": {
               "podfileProperty": "example.flavor",
-              "value": "lite"
+              "equals": "lite"
             },
             "manifestPatches": [{ "find": "codec", "replace": "" }]
           }
@@ -282,7 +282,7 @@
             "name": "lite",
             "when": {
               "podfileProperty": "example.flavor",
-              "value": "lite"
+              "equals": "lite"
             },
             "manifestPatches": [{ "find": "codec", "replace": "" }]
           }
@@ -313,7 +313,7 @@
             "name": "lite",
             "when": {
               "podfileProperty": "example.flavor",
-              "value": "lite"
+              "equals": "lite"
             },
             "manifestPatches": [{ "find": "codec", "replace": "" }]
           },
@@ -321,7 +321,7 @@
             "name": "full",
             "when": {
               "podfileProperty": "example.flavor",
-              "value": "full"
+              "equals": "full"
             },
             "manifestPatches": [{ "find": "codec", "replace": "" }]
           }
@@ -352,7 +352,7 @@
             "name": "lite",
             "when": {
               "podfileProperty": "example.lite",
-              "value": "true"
+              "equals": "true"
             },
             "manifestPatches": [{ "find": "codec", "replace": "" }]
           },
@@ -360,7 +360,7 @@
             "name": "full",
             "when": {
               "podfileProperty": "example.full",
-              "value": "true"
+              "equals": "true"
             },
             "manifestPatches": [{ "find": "codec", "replace": "" }]
           }
@@ -393,7 +393,7 @@
             "name": "core",
             "when": {
               "podfileProperty": "expo-image.disable-libdav1d",
-              "value": "true"
+              "equals": "true"
             },
             "manifestPatches": [{ "find": "codec", "replace": "" }]
           }
@@ -450,7 +450,7 @@
             "name": "core",
             "when": {
               "podfileProperty": "expo-image.disable-libdav1d",
-              "value": "true"
+              "equals": "true"
             },
             "manifestPatches": [{ "find": "codec", "replace": "" }]
           }

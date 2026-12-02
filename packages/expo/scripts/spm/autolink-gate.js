@@ -52,7 +52,7 @@ function selectSpmPackages(spmPackages, podfileProperties) {
       pkg,
       variant:
         pkg.variants?.find(
-          ({ when }) => podfileProperties?.[when.podfileProperty] === when.value
+          ({ when }) => podfileProperties?.[when.podfileProperty] === when.equals
         ) ?? null,
     }));
 }

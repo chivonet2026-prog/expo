@@ -198,8 +198,8 @@ export interface ManifestPatch {
 
 export interface SPMPackageVariantConfig {
   name: string;
-  /** Selects the variant when this Podfile property equals `value`. */
-  when: { podfileProperty: string; value: string };
+  /** Selects the variant when this Podfile property is set to `equals`. */
+  when: { podfileProperty: string; equals: string };
   /** Applied instead of the package's own `manifestPatches`. */
   manifestPatches: ManifestPatch[];
 }

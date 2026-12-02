@@ -89,7 +89,7 @@ export interface PrebuiltSpmPackage {
 
 export interface PrebuiltSpmPackageVariant {
   name: string;
-  when: { podfileProperty: string; value: string };
+  when: { podfileProperty: string; equals: string };
 }
 
 export interface PrebuiltExpoDependency {
@@ -357,13 +357,13 @@ function readSpmPackage(entry: unknown): PrebuiltSpmPackage | string {
   if (!Array.isArray(variants) || !variants.every(isSpmPackageVariant)) {
     return (
       'declares a variant this cannot read (each needs a name of at most 128 letters, digits, "_", ".", "+" and "-", ' +
-      'starting with a letter, digit or "_", without "..", and a when with a podfileProperty and a value, as strings)'
+      'starting with a letter, digit or "_", without "..", and a when with a podfileProperty and equals, as strings)'
     );
   }
   // A variant's manifest patches matter only to the build.
-  const readVariants = variants.map(({ name, when: { podfileProperty, value } }) => ({
+  const readVariants = variants.map(({ name, when: { podfileProperty, equals } }) => ({
     name,
-    when: { podfileProperty, value },
+    when: { podfileProperty, equals },
   }));
   return { url, productName, version: requirement, variants: readVariants };
 }
@@ -376,8 +376,8 @@ function isSpmPackageVariant(variant: unknown): variant is PrebuiltSpmPackageVar
   if (!isSpmPackageVariantName(name) || typeof when !== 'object' || when === null) {
     return false;
   }
-  const { podfileProperty, value } = when as Record<string, unknown>;
-  return isNonEmptyString(podfileProperty) && typeof value === 'string';
+  const { podfileProperty, equals } = when as Record<string, unknown>;
+  return isNonEmptyString(podfileProperty) && typeof equals === 'string';
 }
 
 /** The rule of tools/src/prebuilds/SPMIdentifier.ts, which names the prebuilt variant's directory. */

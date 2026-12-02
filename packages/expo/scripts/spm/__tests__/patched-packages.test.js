@@ -34,7 +34,7 @@ const avif = {
   variants: [
     {
       name: 'core',
-      when: { podfileProperty: DISABLE_LIBDAV1D, value: 'true' },
+      when: { podfileProperty: DISABLE_LIBDAV1D, equals: 'true' },
       manifestPatches: [{ find: '"libaom"', replace: '' }],
     },
   ],
@@ -498,12 +498,12 @@ describe('linkPatchedPackages with a gate or variant it cannot evaluate', () => 
     ['a variant without a when', withVariant({ when: undefined }), 'variants[0]'],
     [
       'a variant whose value is not a string',
-      withVariant({ when: { podfileProperty: DISABLE_LIBDAV1D, value: true } }),
+      withVariant({ when: { podfileProperty: DISABLE_LIBDAV1D, equals: true } }),
       'variants[0]',
     ],
     [
       'a variant whose Podfile property is empty',
-      withVariant({ when: { podfileProperty: '', value: 'true' } }),
+      withVariant({ when: { podfileProperty: '', equals: 'true' } }),
       'variants[0]',
     ],
     [
@@ -532,6 +532,21 @@ describe('linkPatchedPackages with a gate or variant it cannot evaluate', () => 
     expect(error.message).toContain(pkg.productName);
     expect(error.message).toContain('expo-image');
     expect(clone).not.toHaveBeenCalled();
+  });
+
+  it('tells the author to rename value to equals in a variant condition', () => {
+    const pkg = withVariant({ when: { podfileProperty: DISABLE_LIBDAV1D, value: 'true' } });
+
+    const error = thrownBy(() =>
+      linkPatchedPackages([expoImage(pkg)], makeTempDir('expo-spm-patched-'), {
+        clone: fakeClone(),
+        podfileProperties: { [DISABLE_LIBDAV1D]: 'true' },
+      })
+    );
+
+    expect(isPluginError(error)).toBe(true);
+    expect(error.message).toContain('variants[0].when');
+    expect(error.message).toContain('Rename "value" to "equals"');
   });
 });
 

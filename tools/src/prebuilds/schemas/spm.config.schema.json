@@ -89,16 +89,16 @@
                             },
                             "when": {
                                 "type": "object",
-                                "description": "Selects the variant when the Podfile property equals value.",
+                                "description": "Selects the variant when the Podfile property is set to equals.",
                                 "properties": {
                                     "podfileProperty": {
                                         "type": "string"
                                     },
-                                    "value": {
+                                    "equals": {
                                         "type": "string"
                                     }
                                 },
-                                "required": [ "podfileProperty", "value" ],
+                                "required": [ "podfileProperty", "equals" ],
                                 "additionalProperties": false
                             },
                             "manifestPatches": {

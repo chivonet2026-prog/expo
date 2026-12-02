@@ -120,11 +120,15 @@ describe('readPrebuiltMetadata', () => {
     ['spmPackages[0].variants[0].name', spmPackage({ variants: [{ name: '', when: {} }] })],
     ...['..', '../core', 'core/nested', 'core..v2', 'c'.repeat(129)].map((name) => [
       'spmPackages[0].variants[0].name',
-      spmPackage({ variants: [{ name, when: { podfileProperty: 'p', value: 'true' } }] }),
+      spmPackage({ variants: [{ name, when: { podfileProperty: 'p', equals: 'true' } }] }),
     ]),
     [
       'spmPackages[0].variants[0].when',
-      spmPackage({ variants: [{ name: 'core', when: { podfileProperty: 'p', value: true } }] }),
+      spmPackage({ variants: [{ name: 'core', when: { podfileProperty: 'p', equals: true } }] }),
+    ],
+    [
+      'spmPackages[0].variants[0].when',
+      spmPackage({ variants: [{ name: 'core', when: { podfileProperty: 'p', value: 'true' } }] }),
     ],
   ])('refuses an entry whose %s is malformed, naming the pod and the field', (field, entry) => {
     const error = thrownBy(() => read({ ExpoImage: entry }));
@@ -134,9 +138,17 @@ describe('readPrebuiltMetadata', () => {
     expect(error?.message).toContain(`entry for pod ExpoImage has an unusable ${field}:`);
   });
 
+  it('names equals as the key that selects a variant when the entry uses value', () => {
+    const entry = spmPackage({
+      variants: [{ name: 'core', when: { podfileProperty: 'p', value: 'true' } }],
+    });
+
+    expect(thrownBy(() => read({ ExpoImage: entry }))?.message).toContain('equals');
+  });
+
   it("keeps an SPM package's autolinkWhen condition and the name and condition of each variant", () => {
     const autolinkWhen = { podfileProperty: 'expo-image.disable-libdav1d', disabledValue: 'true' };
-    const when = { podfileProperty: 'expo-image.disable-libdav1d', value: 'true' };
+    const when = { podfileProperty: 'expo-image.disable-libdav1d', equals: 'true' };
     const entry = spmPackage({
       autolinkWhen,
       variants: [{ name: 'core', when, manifestPatches: [{ find: 'a', replace: 'b' }] }],

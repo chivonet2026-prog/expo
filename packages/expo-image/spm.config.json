@@ -70,7 +70,7 @@
               "name": "core",
               "when": {
                 "podfileProperty": "expo-image.disable-libdav1d",
-                "value": "true"
+                "equals": "true"
               },
               "manifestPatches": [
                 {

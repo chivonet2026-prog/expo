@@ -943,7 +943,7 @@ const libavifWithCoreVariant = (url) => ({
   variants: [
     {
       name: 'core',
-      when: { podfileProperty: DISABLE_LIBDAV1D, value: 'true' },
+      when: { podfileProperty: DISABLE_LIBDAV1D, equals: 'true' },
       manifestPatches: [{ find: '"libaom"', replace: '' }],
     },
   ],
