@@ -995,6 +995,20 @@ describe('emitDirectPackage', () => {
         ]);
       });
     });
+
+    it("links another package's product named ExpoSQLiteVec whatever withSQLiteVecExtension is", () => {
+      const { ok } = emitDirectPackage({
+        moduleRoot: path.join(root, 'expo-haptics'),
+        packageName: 'expo-haptics',
+        outDir,
+        headersXCFrameworks: {},
+        jsiHeadersPkgPath,
+        macrosPackageRoot,
+        settingsInputs: { env: {}, podfileProperties: {}, autolinkedPackages: new Set() },
+        manifest: { ...manifestDependingOn(), products: [{ name: 'ExpoSQLiteVec' }] },
+      });
+      expect(ok.productDeps).toEqual([{ name: 'ExpoSQLiteVec', package: 'expo-haptics' }]);
+    });
   });
 
   it('changes no file in the package when emitted again with the same inputs', () => {
