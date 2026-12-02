@@ -327,7 +327,8 @@ the podspec sets only for Debug builds cannot be a macro.
 `ExpoLogBoxSettings` holds the defines `ExpoLogBox.podspec` sets. Each is on
 when its variable is `1` or `true`, in any case:
 
-- `enabled`: `EXPO_UNSTABLE_LOG_BOX`.
+- `enabled`: `EXPO_UNSTABLE_LOG_BOX`. It is also C macro `EXPO_UNSTABLE_LOG_BOX`,
+  which `ExpoRedBoxSwap.mm` reads under CocoaPods and SwiftPM.
 - `develop`: `EXPO_DEVELOP_LOG_BOX`.
 - `debug`: `EXPO_DEBUG_LOG_BOX`.
 
