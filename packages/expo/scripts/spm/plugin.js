@@ -1562,18 +1562,24 @@ function writeWidgetsXcconfig(records, flavoredFrameworks, xcodeRoot) {
  * expo-module.config.json, which drive the generated packages and module
  * resolution; and the registry's app-target inputs — app groups come from the
  * entitlements file, inline-module registration from Podfile.properties.json.
- * Podfile.properties.json in `xcodeProjectDir` is watched even when absent, since RN
+ * Podfile.properties.json in `options.xcodeProjectDir` is watched even when absent, since RN
  * re-syncs when an absent watched path appears and the property gates must then run.
+ * `options.extraPaths` are appended as given.
  * Known gap: repointing CODE_SIGN_ENTITLEMENTS at a different file is not noticed,
  * because that would mean watching project.pbxproj — which RN rewrites during the
  * sync itself.
  */
-function watchPaths(identities, { entitlementPath, podfilePropertiesPath }, xcodeProjectDir) {
+function watchPaths(
+  identities,
+  { entitlementPath, podfilePropertiesPath },
+  { xcodeProjectDir, extraPaths = [] }
+) {
   const moduleRoots = new Set([...identities.values()].map((identity) => identity.moduleRoot));
   return [
     ...collectWatchPaths([...moduleRoots]),
     ...(entitlementPath != null ? [entitlementPath] : []),
     podfilePropertiesPath ?? path.join(xcodeProjectDir, 'Podfile.properties.json'),
+    ...extraPaths,
   ];
 }
 
@@ -2100,7 +2106,7 @@ module.exports = function expoSpmPlugin(context) {
     ],
     generatedSources,
     flavoredFrameworks,
-    watchPaths: watchPaths(identities, appTarget, context.appRoot),
+    watchPaths: watchPaths(identities, appTarget, { xcodeProjectDir: context.appRoot }),
     scriptPhases,
   };
 };
