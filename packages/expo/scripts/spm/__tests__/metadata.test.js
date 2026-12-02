@@ -116,7 +116,7 @@ describe('readPrebuiltMetadata', () => {
       'spmPackages[0].autolinkWhen.podfileProperty',
       spmPackage({ autolinkWhen: { disabledValue: 'true' } }),
     ],
-    ['spmPackages[0].variants',spmPackage({ variants: { core: {} } })],
+    ['spmPackages[0].variants', spmPackage({ variants: { core: {} } })],
     ['spmPackages[0].variants[0].name', spmPackage({ variants: [{ name: '', when: {} }] })],
     ...['..', '../core', 'core/nested', 'core..v2', 'c'.repeat(129)].map((name) => [
       'spmPackages[0].variants[0].name',
