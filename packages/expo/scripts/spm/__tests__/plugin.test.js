@@ -6354,6 +6354,8 @@ describe('a gated pod linked where its autolinkWhen condition is not checked', (
             packageName: 'expo-camera',
             moduleRoot: path.join(tmp, 'expo-camera'),
             spmDependencies: ['ZXingObjC'],
+            spmDependenciesWithVariants: [],
+            spmDependencyVariants: {},
           },
         ])
       );

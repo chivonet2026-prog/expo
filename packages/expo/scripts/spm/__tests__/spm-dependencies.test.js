@@ -361,21 +361,8 @@ describe('shared SwiftPM dependency frameworks', () => {
     );
 
     expect(isPluginError(error)).toBe(true);
-    expect(error.message).toContain('libavif');
-    expect(error.message).toContain('"core"');
+    expect(error.message).toContain('ExpoImage links the Swift package libavif-core');
     expect(error.message).toContain(overrideBase('libavif-core'));
-  });
-
-  it('fails when neither a variant nor the default has an XCFramework', () => {
-    const error = thrownBy(() =>
-      resolveSpmDependencyFrameworks([
-        consumer('ExpoImage', IMAGE_ROOT, ['libavif'], { libavif: 'core' }),
-      ])
-    );
-
-    expect(isPluginError(error)).toBe(true);
-    expect(error.message).toContain('"core"');
-    expect(error.message).toContain(bundledBase(IMAGE_ROOT, 'libavif-core'));
   });
 
   it('looks for the bundled copy under the owner alone', () => {

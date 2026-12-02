@@ -529,13 +529,6 @@ function resolveSpmDependencyFramework(depName, owner, variant) {
   }
   const resolved = FLAVORS.filter((flavor) => flavors[flavor] != null);
   if (resolved.length === 0) {
-    if (variant != null) {
-      throw pluginError({
-        what: `${depName} has no XCFramework for its "${variant}" variant.`,
-        why: `The app's Podfile properties select that variant. The default ${depName} would link what those properties turn off, and without ${depName} the app fails at launch with dyld "Library not loaded: @rpath/${depName}.framework/${depName}".`,
-        how: `Build the dependency with the Expo prebuild pipeline, which builds each variant, or install a package that ships it. Searched: ${bases.join(', ')}.`,
-      });
-    }
     throw pluginError({
       what: `${owner.podName} links the Swift package ${packageLabel}, but no ${depName}.xcframework was found for it. Searched: ${bases.join(', ')}.`,
       why: `The precompiled ${owner.podName} loads ${depName}.framework at launch, so the app would build and then crash with dyld "Library not loaded: @rpath/${depName}.framework/${depName}".`,
