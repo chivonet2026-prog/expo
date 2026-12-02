@@ -82,7 +82,7 @@ export interface PrebuiltSpmPackage {
    * `autolinkWhen` is. Absent where the package declares none. */
   autolinkWhen?: PrebuiltAutolinkWhen;
   /** Builds of the package with other manifest patches, each linked in place of
-   * the default one when its Podfile property holds its value; the first match
+   * the default one when its Podfile property is set to its `equals`; the first match
    * wins. Absent where the package declares none. */
   variants?: PrebuiltSpmPackageVariant[];
 }
@@ -354,6 +354,9 @@ function readSpmPackage(entry: unknown): PrebuiltSpmPackage | string {
   if (variants == null) {
     return { url, productName, version: requirement };
   }
+  if (Array.isArray(variants) && variants.some(usesValueKey)) {
+    return 'declares a variant whose when names "value", which selects nothing (Rename "value" to "equals")';
+  }
   if (!Array.isArray(variants) || !variants.every(isSpmPackageVariant)) {
     return (
       'declares a variant this cannot read (each needs a name of at most 128 letters, digits, "_", ".", "+" and "-", ' +
@@ -366,6 +369,11 @@ function readSpmPackage(entry: unknown): PrebuiltSpmPackage | string {
     when: { podfileProperty, equals },
   }));
   return { url, productName, version: requirement, variants: readVariants };
+}
+
+function usesValueKey(variant: unknown): boolean {
+  const when = (variant as { when?: unknown } | null)?.when;
+  return typeof when === 'object' && when !== null && 'value' in when;
 }
 
 function isSpmPackageVariant(variant: unknown): variant is PrebuiltSpmPackageVariant {

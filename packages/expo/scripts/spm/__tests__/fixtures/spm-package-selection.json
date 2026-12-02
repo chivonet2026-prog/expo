@@ -209,7 +209,7 @@
     ]
   },
   {
-    "name": "selects a variant whose property holds its value",
+    "name": "selects a variant whose property is set to its equals",
     "spmPackages": [
       {
         "url": "https://github.com/example/Flavored.git",

@@ -138,12 +138,14 @@ describe('readPrebuiltMetadata', () => {
     expect(error?.message).toContain(`entry for pod ExpoImage has an unusable ${field}:`);
   });
 
-  it('names equals as the key that selects a variant when the entry uses value', () => {
+  it('tells the author to rename value to equals when a variant condition uses value', () => {
     const entry = spmPackage({
       variants: [{ name: 'core', when: { podfileProperty: 'p', value: 'true' } }],
     });
 
-    expect(thrownBy(() => read({ ExpoImage: entry }))?.message).toContain('equals');
+    expect(thrownBy(() => read({ ExpoImage: entry }))?.message).toContain(
+      'Rename "value" to "equals"'
+    );
   });
 
   it("keeps an SPM package's autolinkWhen condition and the name and condition of each variant", () => {

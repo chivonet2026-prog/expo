@@ -497,7 +497,7 @@ describe('linkPatchedPackages with a gate or variant it cannot evaluate', () => 
   it.each([
     ['a variant without a when', withVariant({ when: undefined }), 'variants[0]'],
     [
-      'a variant whose value is not a string',
+      'a variant whose equals is not a string',
       withVariant({ when: { podfileProperty: DISABLE_LIBDAV1D, equals: true } }),
       'variants[0]',
     ],

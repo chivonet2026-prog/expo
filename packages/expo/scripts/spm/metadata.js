@@ -56,10 +56,10 @@ const REMEDY =
   'The document is the output of `expo-modules-autolinking prebuilt-metadata --json`; an entry it cannot have written usually means expo and expo-modules-autolinking come from different installs. ' +
   'Reinstall your JavaScript dependencies and sync again. If the entry is still unusable, report it at https://github.com/expo/expo/issues with the output of that command.';
 
-function unusable(podName, field, expected, value) {
+function unusable(podName, field, expected, value, fix = '') {
   return new Error(
     `[expo-spm-plugin] The prebuilt-metadata entry for pod ${podName} has an unusable ${field}: ` +
-      `expected ${expected}, got ${describeValue(value)}. ${REMEDY}`
+      `expected ${expected}, got ${describeValue(value)}. ${fix}${REMEDY}`
   );
 }
 
@@ -149,6 +149,15 @@ function readSpmPackageVariants(podName, variants, field) {
       throw unusable(podName, `${variantField}.name`, SPM_PACKAGE_VARIANT_NAME_RULE, variant.name);
     }
     const { when } = variant;
+    if (isObject(when) && 'value' in when) {
+      throw unusable(
+        podName,
+        `${variantField}.when`,
+        'equals, not value, as the value that selects the variant',
+        when,
+        'Rename "value" to "equals". '
+      );
+    }
     if (
       !isObject(when) ||
       !isNonEmptyString(when.podfileProperty) ||

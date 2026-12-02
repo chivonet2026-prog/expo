@@ -901,7 +901,7 @@ describe('resolvePrebuiltMetadataAsync', () => {
     const warnings = warningsAbout('ExpoSpmGated').filter((message) =>
       message.includes('"VariantValueKey"')
     );
-    expect(warnings).toEqual([expect.stringContaining('equals')]);
+    expect(warnings).toEqual([expect.stringContaining('Rename "value" to "equals"')]);
   });
 
   it('skips and warns about an SPM package gated on anything but a Podfile property', async () => {
