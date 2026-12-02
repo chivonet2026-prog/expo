@@ -153,9 +153,9 @@ function readSpmPackageVariants(podName, variants, field) {
       throw unusable(
         podName,
         `${variantField}.when`,
-        'equals, not value, as the value that selects the variant',
+        '"equals", not "value", to select the variant',
         when,
-        'Rename "value" to "equals". '
+        'An older expo-modules-autolinking wrote this entry; variants now use "equals". '
       );
     }
     if (
