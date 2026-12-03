@@ -236,6 +236,66 @@ extension SharedObject {
     return typed
   }
 
+  /// Recovers the native shared object paired with `jsObject`, or resolves a mounted SwiftUI view's `ViewState`
+  /// when `jsObject` is a React host instance carrying `__nativeTag`. The fast path (an object paired via
+  /// `SharedObjectNativeState`) never touches the runtime or the view registry.
+  @JavaScriptActor
+  @inlinable
+  public static func native<SharedObjectType: SharedObject>(
+    from jsObject: borrowing JavaScriptObject,
+    in runtime: borrowing JavaScriptRuntime,
+    as type: SharedObjectType.Type
+  ) throws -> SharedObjectType {
+    if let native = try _nativeIfPaired(from: jsObject) {
+      guard let typed = native as? SharedObjectType else {
+        throw TypeMismatchException((expected: SharedObjectType.self, actual: Swift.type(of: native)))
+      }
+      return typed
+    }
+    return try _nativeFromViewHost(jsObject, in: runtime, as: type)
+  }
+
+  @JavaScriptActor
+  @usableFromInline
+  internal static func _nativeIfPaired(from jsObject: borrowing JavaScriptObject) throws -> SharedObject? {
+    guard let nativeState = jsObject.getNativeState(as: SharedObjectNativeState.self) else {
+      return nil
+    }
+    guard !nativeState.isReleased else {
+      throw NotFoundException()
+    }
+    return nativeState.native
+  }
+
+  @JavaScriptActor
+  @usableFromInline
+  internal static func _nativeFromViewHost<SharedObjectType: SharedObject>(
+    _ jsObject: borrowing JavaScriptObject,
+    in runtime: borrowing JavaScriptRuntime,
+    as type: SharedObjectType.Type
+  ) throws -> SharedObjectType {
+    let nativeTag = runtime.coreRuntimeCache.nativeTagPropName {
+      JavaScriptPropNameID(runtime, string: "__nativeTag")
+    }
+    let tag = jsObject.getProperty(nativeTag)
+    guard tag.isNumber() else {
+      throw NotFoundException()
+    }
+    guard let viewTag = Int(exactly: tag.getDouble()) else {
+      throw InvalidNativeViewReferenceException(type._jsName)
+    }
+    guard let appContext = AppContext.from(runtime: runtime) else {
+      throw Exceptions.AppContextLost()
+    }
+    guard let entry = appContext.nativeViewRegistry.mountedEntry(tag: viewTag) else {
+      throw NativeViewNotFoundException((view: type._jsName, tag: viewTag))
+    }
+    guard case .swiftUI(let state, _) = entry, let typed = state as? SharedObjectType else {
+      throw NativeViewTypeMismatchException((expected: type._jsName, actual: entry.viewName, tag: viewTag))
+    }
+    return typed
+  }
+
   /// Thrown when a JS object has no paired native object, for example a foreign JS object that carries
   /// no `SharedObjectNativeState`.
   internal final class NotFoundException: Exception, @unchecked Sendable {
