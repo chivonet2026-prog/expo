@@ -206,7 +206,7 @@ function assertVariantPackagesUnshared(selectedModules) {
   for (const { packageName, selections } of selectedModules) {
     for (const { pkg } of selections) {
       if (typeof pkg.url !== 'string') continue;
-      const name = spmPackageIdentity(pkg);
+      const name = spmPackageIdentity(pkg).toLowerCase();
       const linker = linkers.get(name) ?? {
         productName: pkg.productName,
         packageNames: new Set(),
@@ -230,7 +230,8 @@ function assertVariantPackagesUnshared(selectedModules) {
  * select, and returns the package and product dependencies that link them. Only packages pinned
  * to an exact version with `manifestPatches` are copied, and none whose `autolinkWhen` is not
  * met; a package several modules declare is copied once, as the first declares it, unless it
- * declares variants, which fails.
+ * declares variants, which fails. `warn` reports patches that are left out, and modules whose
+ * declaration of a patched package the copy overrides.
  *
  * @param modules `{ packageName, spmPackages }` per emitted module, from its spm.config.json.
  * @param clone `(url, version, destination)`, replaced in tests to avoid the network.
@@ -282,7 +283,7 @@ function linkPatchedPackages(
         continue;
       }
       linked.set(name.toLowerCase(), { packageName, pkg });
-      // A variant copy keeps the repository name as its directory: SwiftPM derives identity from it.
+      // A variant copy keeps the repository name as its folder: SwiftPM takes identity from it.
       const target =
         variant == null
           ? path.join(outDir, 'patched', name)

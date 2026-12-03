@@ -599,6 +599,11 @@ describe('linkPatchedPackages with a package with variants that several modules 
     ['only the first module declares variants', avif, plainAvif],
     ['only the second module declares variants', plainAvif, avif],
     ['both modules declare variants', avif, avif],
+    [
+      'the second module spells the URL in other letter case',
+      avif,
+      { ...plainAvif, url: plainAvif.url.replace('libavif', 'LibAVIF') },
+    ],
   ])('fails before it makes any copy when %s', (_, first, second) => {
     for (const podfileProperties of [{}, libdav1dDisabled]) {
       const outDir = makeTempDir('expo-spm-patched-');
