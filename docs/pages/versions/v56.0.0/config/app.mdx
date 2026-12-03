@@ -1,24 +1,198 @@
----
-title: app.json / app.config.js
-description: A reference of available properties in Expo app config.
-maxHeadingDepth: 5
----
 
-import { CodeSquare01Icon } from '@expo/styleguide-icons/outline/CodeSquare01Icon';
+import React, { useState } from 'react';
+import {
+  View, Text, TouchableOpacity, StyleSheet, SafeAreaView
+} from 'react-native';
 
-import schema from '~/public/static/schemas/v56.0.0/app-config-schema.json';
-import AppConfigSchemaTable from '~/ui/components/AppConfigSchemaTable';
-import { BoxLink } from '~/ui/components/BoxLink';
+const preguntas = [
+  {
+    pregunta: '¿Qué número sigue? 2, 4, 6, 8...',
+    opciones: ['9', '10', '12', '14'],
+    correcta: '10'
+  },
+  {
+    pregunta: '¿Cuántos lados tiene un hexágono?',
+    opciones: ['5', '6', '7', '8'],
+    correcta: '6'
+  },
+  {
+    pregunta: 'Si tienes 3 manzanas y recibes 2, ¿cuántas tienes?',
+    opciones: ['4', '5', '6', '7'],
+    correcta: '5'
+  },
+  {
+    pregunta: '¿Qué pesa más: un kilo de hierro o uno de algodón?',
+    opciones: ['Hierro', 'Algodón', 'Pesan igual', 'Ninguno'],
+    correcta: 'Pesan igual'
+  },
+  {
+    pregunta: '¿Cuántos meses tienen 28 días?',
+    opciones: ['1', '2', '6', '12'],
+    correcta: '12'
+  }
+];
 
-The following is a list of properties that are available for you under the `"expo"` key in **app.json** or **app.config.json**. These properties can be passed to the top level object of **app.config.js** or **app.config.ts**.
+export default function App() {
+  const [inicio, setInicio] = useState(true);
+  const [numero, setNumero] = useState(0);
+  const [puntos, setPuntos] = useState(0);
+  const [elegida, setElegida] = useState(null);
+  const [terminado, setTerminado] = useState(false);
 
-<BoxLink
-  title="Configuration with app config"
-  description="For information on app configuration, the differences between various app config files, and how to use them dynamically."
-  href="/workflow/configuration/"
-  Icon={CodeSquare01Icon}
-/>
+  const responder = (opcion) => {
+    if (elegida !== null) return;
+    setElegida(opcion);
+    if (opcion === preguntas[numero].correcta) {
+      setPuntos(p => p + 10);
+    }
+  };
 
-## Properties
+  const siguiente = () => {
+    if (numero + 1 < preguntas.length) {
+      setNumero(numero + 1);
+      setElegida(null);
+    } else {
+      setTerminado(true);
+    }
+  };
 
-<AppConfigSchemaTable schema={schema} />
+  const reiniciar = () => {
+    setNumero(0);
+    setPuntos(0);
+    setElegida(null);
+    setTerminado(false);
+    setInicio(true);
+  };
+
+  return (
+    <SafeAreaView style={styles.fondo}>
+      <View style={styles.contenedor}>
+        <Text style={styles.logo}>🧠 CHIVONET</Text>
+        <Text style={styles.subtitulo}>INTELIGENCIA</Text>
+
+        {inicio ? (
+          <>
+            <Text style={styles.cerebro}>🎮</Text>
+            <Text style={styles.titulo}>¡Entrena tu mente!</Text>
+            <Text style={styles.descripcion}>
+              Supera desafíos y demuestra tu inteligencia.
+            </Text>
+            <TouchableOpacity
+              style={styles.boton}
+              onPress={() => setInicio(false)}>
+              <Text style={styles.textoBoton}>COMENZAR JUEGO</Text>
+            </TouchableOpacity>
+          </>
+        ) : terminado ? (
+          <>
+            <Text style={styles.cerebro}>🏆</Text>
+            <Text style={styles.titulo}>¡Juego terminado!</Text>
+            <Text style={styles.descripcion}>
+              Tu puntuación: {puntos} puntos
+            </Text>
+            <TouchableOpacity style={styles.boton} onPress={reiniciar}>
+              <Text style={styles.textoBoton}>VOLVER A JUGAR</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <Text style={styles.nivel}>
+              PREGUNTA {numero + 1} DE {preguntas.length}
+            </Text>
+            <Text style={styles.puntos}>⭐ {puntos} puntos</Text>
+            <Text style={styles.pregunta}>
+              {preguntas[numero].pregunta}
+            </Text>
+
+            {preguntas[numero].opciones.map((opcion) => (
+              <TouchableOpacity
+                key={opcion}
+                style={[
+                  styles.opcion,
+                  elegida === opcion &&
+                    (opcion === preguntas[numero].correcta
+                      ? styles.correcta : styles.incorrecta)
+                ]}
+                onPress={() => responder(opcion)}>
+                <Text style={styles.textoOpcion}>{opcion}</Text>
+              </TouchableOpacity>
+            ))}
+
+            {elegida !== null && (
+              <>
+                <Text style={styles.resultado}>
+                  {elegida === preguntas[numero].correcta
+                    ? '¡Muy bien! 🎉' : '¡Inténtalo en la próxima! 💪'}
+                </Text>
+                <TouchableOpacity style={styles.boton} onPress={siguiente}>
+                  <Text style={styles.textoBoton}>
+                    {numero + 1 === preguntas.length
+                      ? 'VER RESULTADO' : 'SIGUIENTE'}
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </>
+        )}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  fondo: { flex: 1, backgroundColor: '#100B2D' },
+  contenedor: {
+    flex: 1, justifyContent: 'center', padding: 24
+  },
+  logo: {
+    color: '#FFFFFF', fontSize: 30, fontWeight: '900',
+    textAlign: 'center'
+  },
+  subtitulo: {
+    color: '#A78BFA', textAlign: 'center',
+    fontSize: 18, letterSpacing: 5, marginBottom: 35
+  },
+  cerebro: { fontSize: 75, textAlign: 'center', marginBottom: 20 },
+  titulo: {
+    color: '#FFFFFF', fontSize: 27, fontWeight: 'bold',
+    textAlign: 'center', marginBottom: 15
+  },
+  descripcion: {
+    color: '#C4B5FD', fontSize: 17,
+    textAlign: 'center', marginBottom: 30
+  },
+  boton: {
+    backgroundColor: '#7C3AED', padding: 18,
+    borderRadius: 16, marginTop: 20
+  },
+  textoBoton: {
+    color: '#FFFFFF', textAlign: 'center',
+    fontSize: 17, fontWeight: 'bold'
+  },
+  nivel: {
+    color: '#A78BFA', fontSize: 16,
+    textAlign: 'center', marginBottom: 15
+  },
+  puntos: {
+    color: '#FDE68A', textAlign: 'center',
+    fontSize: 18, marginBottom: 25
+  },
+  pregunta: {
+    color: '#FFFFFF', fontSize: 23, fontWeight: 'bold',
+    textAlign: 'center', marginBottom: 25
+  },
+  opcion: {
+    backgroundColor: '#292052', padding: 17,
+    borderRadius: 13, marginBottom: 12,
+    borderWidth: 1, borderColor: '#6250A5'
+  },
+  textoOpcion: {
+    color: '#FFFFFF', fontSize: 18, textAlign: 'center'
+  },
+  correcta: { backgroundColor: '#166534' },
+  incorrecta: { backgroundColor: '#991B1B' },
+  resultado: {
+    color: '#FFFFFF', fontSize: 20,
+    textAlign: 'center', marginTop: 15
+  }
+});
